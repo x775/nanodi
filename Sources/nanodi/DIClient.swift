@@ -34,6 +34,22 @@ enum DIClient {
         }
     }
 
+    // MARK: - Track History (Now Playing)
+
+    /// Fetches the currently playing track for a channel.
+    /// Returns the first item from the track history (most recent = now playing).
+    static func fetchCurrentTrack(channelId: Int) async throws -> TrackInfo? {
+        guard let url = URL(string: "\(baseURL)/track_history/channel/\(channelId)") else {
+            return nil
+        }
+
+        let request = URLRequest(url: url)
+        let (data, _) = try await URLSession.shared.data(for: request)
+
+        let items = try? JSONDecoder().decode([TrackInfo].self, from: data)
+        return items?.first
+    }
+
     // MARK: - URL Helpers
 
     static func urlEncode(_ string: String) -> String {
@@ -51,6 +67,42 @@ enum DIClient {
 }
 
 // MARK: - Models
+
+/// Currently playing track info from the track_history API.
+struct TrackInfo: Codable {
+    let artist: String?
+    let title: String?
+    let track: String?
+    let duration: Int?
+    let started: Int?
+    let artURL: String?
+    let votes: TrackVotes?
+
+    enum CodingKeys: String, CodingKey {
+        case artist, title, track, duration, started, votes
+        case artURL = "art_url"
+    }
+
+    /// Best available display name for the track.
+    var displayArtist: String { artist ?? "" }
+    var displayTitle: String { title ?? track ?? "Unknown" }
+
+    /// The start time as a Date (Unix timestamp from API).
+    var startedAt: Date? {
+        guard let started else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(started))
+    }
+
+    /// Full image URL for album art, sized for the Now Playing strip (128px).
+    var fullArtURL: URL? {
+        DIClient.fullImageURL(from: artURL, size: 128)
+    }
+}
+
+struct TrackVotes: Codable {
+    let up: Int?
+    let down: Int?
+}
 
 struct Channel: Codable, Identifiable {
     let id: Int

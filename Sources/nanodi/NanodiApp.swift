@@ -8,42 +8,9 @@ struct NanodiApp: App {
         MenuBarExtra("nanodi", systemImage: "radio.fill") {
             if appState.isLoggedIn {
                 VStack(spacing: 0) {
-                    // Now Playing strip (only visible when a channel is playing)
-                    if let channel = appState.audioPlayer.currentChannel {
-                        VStack(spacing: 4) {
-                            Text(channel.name)
-                                .font(.headline)
-                                .lineLimit(1)
-
-                            if let err = appState.audioPlayer.errorMessage {
-                                Text(err)
-                                    .font(.caption)
-                                    .foregroundStyle(.red)
-                                    .lineLimit(2)
-                            }
-
-                            HStack {
-                                Button {
-                                    appState.audioPlayer.togglePlayPause()
-                                } label: {
-                                    Image(
-                                        systemName: appState.audioPlayer.isPlaying
-                                            ? "pause.fill"
-                                            : "play.fill"
-                                    )
-                                }
-                                .buttonStyle(.plain)
-
-                                Button {
-                                    appState.audioPlayer.stop()
-                                } label: {
-                                    Image(systemName: "stop.fill")
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                    // Now Playing strip
+                    if let _ = appState.audioPlayer.currentChannel {
+                        NowPlayingStrip()
                         Divider()
                     }
 
