@@ -27,53 +27,91 @@ struct ChannelListView: View {
                     .foregroundStyle(.red)
                     .padding()
             } else {
-                List(appState.filteredChannels) { channel in
-                    let isCurrentChannel = appState.audioPlayer.currentChannel?.id == channel.id
+                List {
+                    let channels = appState.filteredChannels
+                    let favCount = channels.prefix(while: { appState.favoriteIDs.contains($0.id) })
+                        .count
 
-                    HStack(spacing: 8) {
-                        // Channel thumbnail
-                        AsyncImage(url: channel.imageURL) { phase in
-                            switch phase {
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 32, height: 32)
-                                    .cornerRadius(4)
-                            case .failure:
-                                Image(systemName: "music.note")
-                                    .frame(width: 32, height: 32)
-                                    .foregroundStyle(.secondary)
-                            default:
-                                ProgressView()
-                                    .controlSize(.small)
-                                    .frame(width: 32, height: 32)
-                            }
-                        }
-
-                        // Channel info
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(channel.name)
-                                .font(.body)
-                                .lineLimit(1)
-                                .foregroundStyle(isCurrentChannel ? .blue : .primary)
-                            if let desc = channel.description, !desc.isEmpty {
-                                Text(desc)
+                    ForEach(Array(channels.enumerated()), id: \.element.id) { index, channel in
+                        // Divider between favorites and the rest
+                        if index == favCount, favCount > 0, !appState.favoriteIDs.isEmpty {
+                            HStack {
+                                Text("All channels")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                    .foregroundStyle(.tertiary)
+                                Spacer()
                             }
+                            .padding(.vertical, 2)
                         }
-                    }
-                    .padding(.vertical, 2)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        appState.playChannel(channel)
+
+                        channelRow(channel)
                     }
                 }
                 .listStyle(.plain)
             }
         }
         .frame(height: 400)
+    }
+
+    @ViewBuilder
+    private func channelRow(_ channel: Channel) -> some View {
+        let isCurrent = appState.audioPlayer.currentChannel?.id == channel.id
+        let isLastPlayed = !isCurrent && channel.id == appState.lastPlayedChannelID
+        let isFavorite = appState.favoriteIDs.contains(channel.id)
+
+        HStack(spacing: 8) {
+            // Thumbnail
+            AsyncImage(url: channel.imageURL) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 32, height: 32)
+                        .cornerRadius(4)
+                case .failure:
+                    Image(systemName: "music.note")
+                        .frame(width: 32, height: 32)
+                        .foregroundStyle(.secondary)
+                default:
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: 32, height: 32)
+                }
+            }
+
+            // Channel info
+            VStack(alignment: .leading, spacing: 2) {
+                Text(channel.name)
+                    .font(.body)
+                    .lineLimit(1)
+                    .foregroundStyle(isCurrent ? .blue : .primary)
+                if let desc = channel.description, !desc.isEmpty {
+                    Text(desc)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+
+            // Favorite star
+            Button {
+                appState.toggleFavorite(channel)
+            } label: {
+                Image(systemName: isFavorite ? "star.fill" : "star")
+                    .font(.caption)
+                    .foregroundStyle(isFavorite ? Color.yellow : .secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        // Highlight last-played channel with a subtle background
+        .background(isLastPlayed ? Color.blue.opacity(0.08) : Color.clear)
+        .onTapGesture {
+            appState.playChannel(channel)
+        }
     }
 }

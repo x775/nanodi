@@ -28,10 +28,13 @@ struct NowPlayingStrip: View {
             VStack(alignment: .leading, spacing: 2) {
                 // Artist
                 if let track = player.currentTrack {
-                    Text(track.displayArtist.isEmpty ? player.currentChannel?.name ?? "" : track.displayArtist)
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .lineLimit(1)
+                    Text(
+                        track.displayArtist.isEmpty
+                            ? player.currentChannel?.name ?? "" : track.displayArtist
+                    )
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
                     Text(track.displayTitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -46,12 +49,25 @@ struct NowPlayingStrip: View {
                         .foregroundStyle(.secondary)
                 }
 
-                // Time: "1:23 / 4:30"
+                // Time + votes: "1:23 / 4:30          ▲42 ▼3"
                 HStack(spacing: 4) {
                     if let track = player.currentTrack, track.duration ?? 0 > 0 {
                         Text("\(player.elapsedDisplay) / \(player.durationDisplay)")
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
+                    }
+                    Spacer()
+                    if let votes = player.currentTrack?.votes {
+                        if let up = votes.up {
+                            Label("\(up)", systemImage: "hand.thumbsup.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                        }
+                        if let down = votes.down {
+                            Label("\(down)", systemImage: "hand.thumbsdown.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
+                        }
                     }
                 }
             }
