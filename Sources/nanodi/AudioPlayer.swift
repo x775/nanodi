@@ -149,17 +149,27 @@ final class AudioPlayer {
         }
     }
 
-    /// Sleep until the current track is expected to end, then poll.
-    /// Falls back to 3s when there is no full track data availabe.
+    /// Sleep until just before the current track is expected to end, then poll.
+    /// If no full track data is available, falls back to 2s.
     private func nextPollDelay() -> TimeInterval {
         guard let track = currentTrack,
             let started = track.startedAt,
             let duration = track.duration,
             duration > 0
-        else { return 3 }  // incomplete data — poll quickly
+        else { return 2 }
 
         let remaining = started.addingTimeInterval(TimeInterval(duration)).timeIntervalSince(now)
-        return remaining > 0 ? remaining + 1 : 5
+
+        if remaining > 0 {
+            // Poll a second after the expected end so we catch the API flip the
+            // moment it happens. We floor at 2s to avoid excessive polling and
+            // cap at 30s to avoid waiting too long for a track to end.
+            let target = remaining + 1
+            return min(max(target, 2), 30)
+        } else {
+            // Track should have ended and a new one should have stared.
+            return 2
+        }
     }
 
     private func stopPolling() {
@@ -172,7 +182,7 @@ final class AudioPlayer {
             return
         }
 
-        let newIdentity = "\(track.displayArtist)|\(track.displayTitle)"
+        let newIdentity = "\(track.started ?? 0)|\(track.displayArtist)|\(track.displayTitle)"
         let changed = newIdentity != identity && !newIdentity.isEmpty && newIdentity != "|"
 
         currentTrack = track
