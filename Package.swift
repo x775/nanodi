@@ -10,7 +10,8 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "nanodi",
-            path: "Sources/nanodi"
+            path: "Sources/nanodi",
+            exclude: ["Secrets.swift.example"]
         )
     ]
 )

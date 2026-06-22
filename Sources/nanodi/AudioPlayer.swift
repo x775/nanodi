@@ -9,13 +9,13 @@ final class AudioPlayer {
     var currentTrack: TrackInfo?
     var currentArtImage: NSImage?
     var errorMessage: String?
-
-    // now is updated every second by a timer, driving the live elapsed counter.
+    var lastFMCredentials: LastFMCredentials?
     var now: Date = Date()
 
     // MARK: - Private
 
     private var player: AVPlayer?
+    private var playStartedAt: Date?
     private var statusObservation: NSKeyValueObservation?
     private var pollTask: Task<Void, Never>?
     private var timer: Timer?
@@ -75,6 +75,7 @@ final class AudioPlayer {
 
         currentChannel = channel
         isPlaying = true
+        playStartedAt = Date()
 
         startTimer()
         startPolling(channelId: channel.id)
@@ -136,11 +137,9 @@ final class AudioPlayer {
         pollTask = Task { [weak self] in
             var lastTrackIdentity = ""
 
-            // Fetch immediately
             await self?.fetchTrack(channelId: channelId, identity: &lastTrackIdentity)
 
             while !Task.isCancelled {
-                // How long to sleep?
                 let sleepSeconds = self?.nextPollDelay() ?? 10
                 try? await Task.sleep(for: .seconds(sleepSeconds))
                 guard !Task.isCancelled else { break }
@@ -184,15 +183,58 @@ final class AudioPlayer {
 
         let newIdentity = "\(track.started ?? 0)|\(track.displayArtist)|\(track.displayTitle)"
         let changed = newIdentity != identity && !newIdentity.isEmpty && newIdentity != "|"
-
+        let previousTrack = currentTrack
         currentTrack = track
 
         if changed {
             identity = newIdentity
+
+            await scrobbleIfNeeded(previousTrack)
+            await updateNowPlaying(track)
+
             if let artURL = track.fullArtURL {
                 currentArtImage = await downloadArt(from: artURL)
             }
         }
+    }
+
+    // MARK: - Scrobbling
+
+    private func scrobbleIfNeeded(_ track: TrackInfo?) async {
+        guard let credentials = lastFMCredentials,
+            let track,
+            !track.displayArtist.isEmpty,
+            let started = track.startedAt,
+            let duration = track.duration, duration >= 30
+        else { return }
+
+        // Last.fm rule: only scrobble once a track has been heard for at least
+        // half its length, or 4 minutes, whichever is shorter. `playStartedAt`
+        // discounts the portion that aired before we tuned in.
+        let listenStart = max(started, playStartedAt ?? started)
+        let heard = now.timeIntervalSince(listenStart)
+        guard heard >= min(Double(duration) / 2, 240) else { return }
+
+        await LastFMClient.scrobble(
+            credentials: credentials,
+            artist: track.displayArtist,
+            track: track.displayTitle,
+            duration: duration,
+            timestamp: Int(started.timeIntervalSince1970)
+        )
+    }
+
+    private func updateNowPlaying(_ track: TrackInfo) async {
+        guard let credentials = lastFMCredentials,
+            !track.displayArtist.isEmpty
+        else { return }
+
+        await LastFMClient.updateNowPlaying(
+            credentials: credentials,
+            artist: track.displayArtist,
+            track: track.displayTitle,
+            duration: track.duration ?? 0
+        )
     }
 
     // MARK: - Art Download
