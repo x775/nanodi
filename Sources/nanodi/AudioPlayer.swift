@@ -150,13 +150,13 @@ final class AudioPlayer {
     }
 
     /// Sleep until the current track is expected to end, then poll.
-    /// If the API hasn't updated yet (track is late), retry after 5 seconds.
+    /// Falls back to 3s when there is no full track data availabe.
     private func nextPollDelay() -> TimeInterval {
         guard let track = currentTrack,
             let started = track.startedAt,
             let duration = track.duration,
             duration > 0
-        else { return 10 }
+        else { return 3 }  // incomplete data — poll quickly
 
         let remaining = started.addingTimeInterval(TimeInterval(duration)).timeIntervalSince(now)
         return remaining > 0 ? remaining + 1 : 5

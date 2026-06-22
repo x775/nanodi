@@ -8,8 +8,7 @@ struct NanodiApp: App {
         MenuBarExtra("nanodi", systemImage: "radio.fill") {
             if appState.isLoggedIn {
                 VStack(spacing: 0) {
-                    // Now Playing strip
-                    if let _ = appState.audioPlayer.currentChannel {
+                    if appState.audioPlayer.currentChannel != nil {
                         NowPlayingStrip()
                         Divider()
                     }
@@ -23,6 +22,9 @@ struct NanodiApp: App {
                         Spacer()
                         Button("Log Out") {
                             appState.logout()
+                        }
+                        Button("Quit") {
+                            NSApplication.shared.terminate(nil)
                         }
                     }
                     .padding(.horizontal, 12)
@@ -38,8 +40,6 @@ struct NanodiApp: App {
             }
         }
         .menuBarExtraStyle(.window)
-        // .environment() injects appState into the view hierarchy.
-        // Any child view can access it with @Environment(AppState.self).
         .environment(appState)
     }
 }
