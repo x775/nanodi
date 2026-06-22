@@ -9,6 +9,7 @@ final class AppState {
     var errorMessage: String?
     var channels: [Channel] = []
     var searchText: String = ""
+    let audioPlayer = AudioPlayer()
 
     /// Channels filtered by search, sorted alphabetically.
     var filteredChannels: [Channel] {
@@ -54,7 +55,21 @@ final class AppState {
         isLoading = false
     }
 
+    func playChannel(_ channel: Channel) {
+        guard let key = listenKey else { return }
+
+        let quality = "premium_high"
+        let encodedChannel = DIClient.urlEncode(channel.key)
+        let encodedKey = DIClient.urlEncode(key)
+        let urlString =
+            "https://listen.di.fm/\(quality)/\(encodedChannel).pls?listen_key=\(encodedKey)"
+
+        guard let url = URL(string: urlString) else { return }
+        audioPlayer.play(channel: channel, streamURL: url)
+    }
+
     func logout() {
+        audioPlayer.stop()
         UserDefaults.standard.removeObject(forKey: "listen_key")
         listenKey = nil
         isLoggedIn = false

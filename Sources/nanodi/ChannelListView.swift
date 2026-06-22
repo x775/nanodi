@@ -28,6 +28,8 @@ struct ChannelListView: View {
                     .padding()
             } else {
                 List(appState.filteredChannels) { channel in
+                    let isCurrentChannel = appState.audioPlayer.currentChannel?.id == channel.id
+
                     HStack(spacing: 8) {
                         // Channel thumbnail
                         AsyncImage(url: channel.imageURL) { phase in
@@ -54,6 +56,7 @@ struct ChannelListView: View {
                             Text(channel.name)
                                 .font(.body)
                                 .lineLimit(1)
+                                .foregroundStyle(isCurrentChannel ? .blue : .primary)
                             if let desc = channel.description, !desc.isEmpty {
                                 Text(desc)
                                     .font(.caption)
@@ -63,6 +66,10 @@ struct ChannelListView: View {
                         }
                     }
                     .padding(.vertical, 2)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        appState.playChannel(channel)
+                    }
                 }
                 .listStyle(.plain)
             }
