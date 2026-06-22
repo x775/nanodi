@@ -82,10 +82,15 @@ struct ChannelListView: View {
 
             // Channel info
             VStack(alignment: .leading, spacing: 2) {
-                Text(channel.name)
-                    .font(.body)
-                    .lineLimit(1)
-                    .foregroundStyle(isCurrent ? .blue : .primary)
+                HStack(spacing: 4) {
+                    if isCurrent {
+                        NowPlayingBars()
+                    }
+                    Text(channel.name)
+                        .font(.body)
+                        .lineLimit(1)
+                        .foregroundStyle(isCurrent ? .blue : .primary)
+                }
                 if let desc = channel.description, !desc.isEmpty {
                     Text(desc)
                         .font(.caption)
@@ -113,5 +118,28 @@ struct ChannelListView: View {
         .onTapGesture {
             appState.playChannel(channel)
         }
+    }
+}
+
+// MARK: - Now Playing Bars
+
+private struct NowPlayingBars: View {
+    @State private var animating = false
+
+    var body: some View {
+        HStack(spacing: 1.5) {
+            ForEach(0..<3) { i in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color.blue)
+                    .frame(width: 2.5, height: animating ? 8 : 4)
+                    .animation(
+                        .easeInOut(duration: 0.4)
+                            .repeatForever()
+                            .delay(Double(i) * 0.15),
+                        value: animating
+                    )
+            }
+        }
+        .onAppear { animating = true }
     }
 }
