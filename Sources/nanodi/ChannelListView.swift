@@ -96,6 +96,7 @@ struct ChannelListView: View {
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
+        .listRowSeparator(.hidden)
         .onTapGesture {
             appState.playChannel(channel)
         }
