@@ -5,6 +5,7 @@ struct ChannelListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Search bar
             TextField(
                 "Search channels...",
                 text: Binding(
@@ -27,25 +28,8 @@ struct ChannelListView: View {
                     .foregroundStyle(.red)
                     .padding()
             } else {
-                List {
-                    let channels = appState.filteredChannels
-                    let favCount = channels.prefix(while: { appState.favoriteIDs.contains($0.id) })
-                        .count
-
-                    ForEach(Array(channels.enumerated()), id: \.element.id) { index, channel in
-                        // Divider between favorites and the rest
-                        if index == favCount, favCount > 0, !appState.favoriteIDs.isEmpty {
-                            HStack {
-                                Text("All channels")
-                                    .font(.caption)
-                                    .foregroundStyle(.tertiary)
-                                Spacer()
-                            }
-                            .padding(.vertical, 2)
-                        }
-
-                        channelRow(channel)
-                    }
+                List(appState.filteredChannels) { channel in
+                    channelRow(channel)
                 }
                 .listStyle(.plain)
             }
@@ -56,7 +40,6 @@ struct ChannelListView: View {
     @ViewBuilder
     private func channelRow(_ channel: Channel) -> some View {
         let isCurrent = appState.audioPlayer.currentChannel?.id == channel.id
-        let isLastPlayed = !isCurrent && channel.id == appState.lastPlayedChannelID
         let isFavorite = appState.favoriteIDs.contains(channel.id)
 
         HStack(spacing: 8) {
@@ -113,8 +96,6 @@ struct ChannelListView: View {
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
-        // Highlight last-played channel with a subtle background
-        .background(isLastPlayed ? Color.blue.opacity(0.08) : Color.clear)
         .onTapGesture {
             appState.playChannel(channel)
         }
@@ -123,6 +104,8 @@ struct ChannelListView: View {
 
 // MARK: - Now Playing Bars
 
+/// Animated equalizer bars — three small rectangles that pulse up and down
+/// with staggered timing, indicating "this channel is currently playing."
 private struct NowPlayingBars: View {
     @State private var animating = false
 

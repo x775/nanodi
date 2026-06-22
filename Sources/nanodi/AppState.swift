@@ -10,47 +10,45 @@ final class AppState {
     var channels: [Channel] = []
     var searchText: String = ""
     var favoriteIDs: Set<Int> = []
-    var lastPlayedChannelID: Int?
 
     let audioPlayer = AudioPlayer()
 
-    // Channels filtered by search, with favorites first.
+    /// Channels filtered by search. The currently playing channel is always
+    /// at the top, followed by favorites, then the rest alphabetically.
     var filteredChannels: [Channel] {
         let sorted = channels.sorted {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
         }
-        let base =
-            searchText.isEmpty
+        let base = searchText.isEmpty
             ? sorted
             : sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
 
-        guard !favoriteIDs.isEmpty else { return base }
+        var result = base
 
-        let favs = base.filter { favoriteIDs.contains($0.id) }
-        let rest = base.filter { !favoriteIDs.contains($0.id) }
+        // Move currently playing channel to the top
+        if let current = audioPlayer.currentChannel,
+           let index = result.firstIndex(where: { $0.id == current.id }) {
+            result.remove(at: index)
+            result.insert(current, at: 0)
+        }
+
+        // Then partition: favorites first (the current channel is already at index 0)
+        guard !favoriteIDs.isEmpty else { return result }
+
+        let favs = result.filter { favoriteIDs.contains($0.id) }
+        let rest = result.filter { !favoriteIDs.contains($0.id) }
         return favs + rest
     }
 
-    // Channels that are favorites (for the section header).
-    var favoriteCount: Int {
-        favoriteIDs.count
-    }
-
     init() {
-        // Restore listen key
         if let savedKey = UserDefaults.standard.string(forKey: "listen_key") {
             listenKey = savedKey
             isLoggedIn = true
         }
 
-        // Restore favorites
         if let ids = UserDefaults.standard.array(forKey: "favorite_ids") as? [Int] {
             favoriteIDs = Set(ids)
         }
-
-        // Restore last played channel
-        lastPlayedChannelID = UserDefaults.standard.integer(forKey: "last_channel_id")
-        if lastPlayedChannelID == 0 { lastPlayedChannelID = nil }
     }
 
     func setListenKey(_ key: String) {
@@ -83,10 +81,6 @@ final class AppState {
 
     func playChannel(_ channel: Channel) {
         guard let key = listenKey else { return }
-
-        // Remember this channel for next launch
-        UserDefaults.standard.set(channel.id, forKey: "last_channel_id")
-        lastPlayedChannelID = channel.id
 
         let quality = "premium_high"
         let encodedChannel = DIClient.urlEncode(channel.key)
