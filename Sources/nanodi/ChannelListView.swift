@@ -28,15 +28,38 @@ struct ChannelListView: View {
                     .padding()
             } else {
                 List(appState.filteredChannels) { channel in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(channel.name)
-                            .font(.body)
-                            .lineLimit(1)
-                        if let desc = channel.description, !desc.isEmpty {
-                            Text(desc)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        // Channel thumbnail
+                        AsyncImage(url: channel.imageURL) { phase in
+                            switch phase {
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 32, height: 32)
+                                    .cornerRadius(4)
+                            case .failure:
+                                Image(systemName: "music.note")
+                                    .frame(width: 32, height: 32)
+                                    .foregroundStyle(.secondary)
+                            default:
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .frame(width: 32, height: 32)
+                            }
+                        }
+
+                        // Channel info
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(channel.name)
+                                .font(.body)
                                 .lineLimit(1)
+                            if let desc = channel.description, !desc.isEmpty {
+                                Text(desc)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
                         }
                     }
                     .padding(.vertical, 2)

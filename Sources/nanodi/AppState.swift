@@ -10,7 +10,7 @@ final class AppState {
     var channels: [Channel] = []
     var searchText: String = ""
 
-    /// Channels filtered by search text, sorted alphabetically.
+    /// Channels filtered by search, sorted alphabetically.
     var filteredChannels: [Channel] {
         let sorted = channels.sorted {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
