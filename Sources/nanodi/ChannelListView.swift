@@ -1,0 +1,49 @@
+import SwiftUI
+
+struct ChannelListView: View {
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextField(
+                "Search channels...",
+                text: Binding(
+                    get: { appState.searchText },
+                    set: { appState.searchText = $0 }
+                )
+            )
+            .textFieldStyle(.roundedBorder)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+
+            if appState.isLoading {
+                Spacer()
+                ProgressView()
+                    .controlSize(.small)
+                Spacer()
+            } else if let error = appState.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .padding()
+            } else {
+                List(appState.filteredChannels) { channel in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(channel.name)
+                            .font(.body)
+                            .lineLimit(1)
+                        if let desc = channel.description, !desc.isEmpty {
+                            Text(desc)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .listStyle(.plain)
+            }
+        }
+        .frame(height: 400)
+    }
+}

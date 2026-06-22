@@ -7,12 +7,22 @@ final class AppState {
     var listenKey: String?
     var isLoading: Bool = false
     var errorMessage: String?
+    var channels: [Channel] = []
+    var searchText: String = ""
+
+    /// Channels filtered by search text, sorted alphabetically.
+    var filteredChannels: [Channel] {
+        let sorted = channels.sorted {
+            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+        if searchText.isEmpty { return sorted }
+        return sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+    }
 
     init() {
         if let savedKey = UserDefaults.standard.string(forKey: "listen_key") {
             listenKey = savedKey
             isLoggedIn = true
-            // TODO: auto-load channels here.
         }
     }
 
@@ -27,6 +37,21 @@ final class AppState {
         listenKey = trimmed
         isLoggedIn = true
         errorMessage = nil
+
+        Task { await loadChannels() }
+    }
+
+    func loadChannels() async {
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            channels = try await DIClient.fetchChannels()
+        } catch {
+            errorMessage = "Failed to load channels: \(error.localizedDescription)"
+        }
+
+        isLoading = false
     }
 
     func logout() {
@@ -34,5 +59,7 @@ final class AppState {
         listenKey = nil
         isLoggedIn = false
         errorMessage = nil
+        channels = []
+        searchText = ""
     }
 }

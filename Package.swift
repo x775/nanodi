@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "nanodi",
+    name: "NanoDI",
     platforms: [
         .macOS(.v14)
     ],

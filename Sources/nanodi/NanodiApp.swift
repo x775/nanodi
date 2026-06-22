@@ -7,21 +7,26 @@ struct NanodiApp: App {
     var body: some Scene {
         MenuBarExtra("nanodi", systemImage: "radio.fill") {
             if appState.isLoggedIn {
-                // TODO: main player UI in future steps
-                VStack {
-                    Text("Logged in!")
-                        .font(.headline)
-                    Text("Player coming soon...")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
+                VStack(spacing: 0) {
+                    ChannelListView()
                     Divider()
-
-                    Button("Log Out") {
-                        appState.logout()
+                    HStack {
+                        Text("nanodi")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Log Out") {
+                            appState.logout()
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                }
+                .onAppear {
+                    if appState.channels.isEmpty && !appState.isLoading {
+                        Task { await appState.loadChannels() }
                     }
                 }
-                .padding()
             } else {
                 LoginView()
             }
