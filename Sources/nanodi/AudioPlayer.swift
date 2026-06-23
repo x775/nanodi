@@ -57,6 +57,9 @@ final class AudioPlayer {
             options: ["AVURLAssetHTTPHeaderFieldsKey": ["Icy-MetaData": "1"]]
         )
         let item = AVPlayerItem(asset: asset)
+        // We never alter playback rate, so use the cheapest time-pitch algorithm
+        // (a passthrough at 1.0×) to avoid needless work in the render chain.
+        item.audioTimePitchAlgorithm = .varispeed
         errorMessage = nil
 
         statusObservation?.invalidate()
