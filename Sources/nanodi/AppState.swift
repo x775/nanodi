@@ -7,7 +7,14 @@ final class AppState {
     var listenKey: String?
     var isLoading: Bool = false
     var errorMessage: String?
-    var channels: [Channel] = []
+    var channels: [Channel] = [] {
+        didSet {
+            sortedChannels = channels.sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
+        }
+    }
+    private var sortedChannels: [Channel] = []
     var searchText: String = ""
     var favoriteIDs: Set<Int> = []
 
@@ -34,13 +41,10 @@ final class AppState {
     /// Channels filtered by search. The currently playing channel is always
     /// at the top, followed by favorites, then the rest alphabetically.
     var filteredChannels: [Channel] {
-        let sorted = channels.sorted {
-            $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-        }
         let base =
             searchText.isEmpty
-            ? sorted
-            : sorted.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+            ? sortedChannels
+            : sortedChannels.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
 
         var result = base
 
@@ -117,7 +121,7 @@ final class AppState {
         audioPlayer.play(channel: channel, streamURL: url)
     }
 
-    /// Save the session key obtained after authorization.
+    /// Save the session key obtained after authorisation.
     func setLastFMSession(sessionKey: String, username: String) {
         UserDefaults.standard.set(sessionKey, forKey: "lastfm_session_key")
         UserDefaults.standard.set(username, forKey: "lastfm_username")
@@ -145,8 +149,6 @@ final class AppState {
     /// The ephemeral HTTP server listening for the Last.fm `cb` redirect.
     private var callbackServer: LastFMCallbackServer?
 
-    /// Kick off the one-click login: start a local callback server, open the
-    /// browser to last.fm's authorization page, then wait for the redirect.
     func startLastFMLogin() {
         guard !isAwaitingLastFMLogin, !lastFMAPIKey.isEmpty, !lastFMSecret.isEmpty else { return }
         lastFMLoginError = nil

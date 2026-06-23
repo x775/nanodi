@@ -67,6 +67,10 @@ struct NanodiApp: App {
                         if appState.channels.isEmpty && !appState.isLoading {
                             Task { await appState.loadChannels() }
                         }
+                        appState.audioPlayer.uiBecameVisible()
+                    }
+                    .onDisappear {
+                        appState.audioPlayer.uiBecameHidden()
                     }
                 }
             } else {

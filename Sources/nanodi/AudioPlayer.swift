@@ -115,6 +115,16 @@ final class AudioPlayer {
 
     // MARK: - Timer (live elapsed)
 
+    /// Run the 1 Hz elapsed-display tick only while the menu window is on screen.
+    func uiBecameVisible() {
+        guard isPlaying else { return }
+        startTimer()
+    }
+
+    func uiBecameHidden() {
+        stopTimer()
+    }
+
     private func startTimer() {
         stopTimer()
         now = Date()
@@ -149,15 +159,16 @@ final class AudioPlayer {
     }
 
     /// Sleep until just before the current track is expected to end, then poll.
-    /// If no full track data is available, falls back to 2s.
+    /// If no full track data is available, falls back to 15 seconds rather than
+    /// polling continuously...
     private func nextPollDelay() -> TimeInterval {
         guard let track = currentTrack,
             let started = track.startedAt,
             let duration = track.duration,
             duration > 0
-        else { return 2 }
+        else { return 15 }
 
-        let remaining = started.addingTimeInterval(TimeInterval(duration)).timeIntervalSince(now)
+        let remaining = started.addingTimeInterval(TimeInterval(duration)).timeIntervalSince(Date())
 
         if remaining > 0 {
             // Poll a second after the expected end so we catch the API flip the
@@ -212,7 +223,7 @@ final class AudioPlayer {
         // half its length, or 4 minutes, whichever is shorter. `playStartedAt`
         // discounts the portion that aired before we tuned in.
         let listenStart = max(started, playStartedAt ?? started)
-        let heard = now.timeIntervalSince(listenStart)
+        let heard = Date().timeIntervalSince(listenStart)
         guard heard >= min(Double(duration) / 2, 240) else { return }
 
         await LastFMClient.scrobble(
