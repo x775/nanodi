@@ -29,7 +29,7 @@ struct ChannelListView: View {
                     .padding()
             } else {
                 List(appState.filteredChannels) { channel in
-                    channelRow(channel)
+                    ChannelRow(channel: channel)
                 }
                 .listStyle(.plain)
             }
@@ -37,8 +37,16 @@ struct ChannelListView: View {
         .frame(height: 400)
     }
 
-    @ViewBuilder
-    private func channelRow(_ channel: Channel) -> some View {
+}
+
+// MARK: - Channel Row
+
+private struct ChannelRow: View {
+    @Environment(AppState.self) private var appState
+    let channel: Channel
+    @State private var isHovering = false
+
+    var body: some View {
         let isCurrent = appState.audioPlayer.currentChannel?.id == channel.id
         let isFavorite = appState.favoriteIDs.contains(channel.id)
 
@@ -94,9 +102,17 @@ struct ChannelListView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(isHovering ? Color.primary.opacity(0.1) : Color.clear)
+        )
         .contentShape(Rectangle())
         .listRowSeparator(.hidden)
+        .onHover { hovering in
+            isHovering = hovering
+        }
         .onTapGesture {
             appState.playChannel(channel)
         }

@@ -12,7 +12,18 @@ struct NanodiApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("nanodi", systemImage: "radio.fill") {
+        MenuBarExtra {
+            menuContent
+        } label: {
+            MenuBarIcon(isPlaying: appState.audioPlayer.isPlaying)
+        }
+        .menuBarExtraStyle(.window)
+        .environment(appState)
+    }
+
+    @ViewBuilder
+    private var menuContent: some View {
+        Group {
             if appState.isLoggedIn {
                 if showScrobbleSettings {
                     ScrobbleSettingsView {
@@ -31,11 +42,13 @@ struct NanodiApp: App {
                             Button {
                                 showScrobbleSettings = true
                             } label: {
-                                Text(appState.isScrobbling
-                                    ? "nanodi — scrobbling as \(appState.lastFMUsername ?? "?")"
-                                    : "nanodi — not scrobbling")
-                                    .font(.caption)
-                                    .foregroundStyle(foregroundColor)
+                                Text(
+                                    appState.isScrobbling
+                                        ? "nanodi — scrobbling as \(appState.lastFMUsername ?? "?")"
+                                        : "nanodi — not scrobbling"
+                                )
+                                .font(.caption)
+                                .foregroundStyle(foregroundColor)
                             }
                             .buttonStyle(.plain)
                             .onHover { isHoveringScrobble = $0 }
@@ -60,7 +73,16 @@ struct NanodiApp: App {
                 LoginView()
             }
         }
-        .menuBarExtraStyle(.window)
-        .environment(appState)
+    }
+}
+
+/// The menu-bar status item icon: a `radio` outline when idle, and a `waveform`
+/// while audio is actively playing (reverting to `radio` when paused or stopped).
+private struct MenuBarIcon: View {
+    let isPlaying: Bool
+
+    var body: some View {
+        Image(systemName: isPlaying ? "waveform" : "radio")
+            .accessibilityLabel(isPlaying ? "nanodi — playing" : "nanodi")
     }
 }
