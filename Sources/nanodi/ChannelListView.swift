@@ -51,48 +51,52 @@ private struct ChannelRow: View {
         let isFavorite = appState.favoriteIDs.contains(channel.id)
 
         HStack(spacing: 8) {
-            // Thumbnail
-            AsyncImage(url: channel.imageURL) { phase in
-                switch phase {
-                case .success(let image):
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 32, height: 32)
-                        .cornerRadius(4)
-                case .failure:
-                    Image(systemName: "music.note")
-                        .frame(width: 32, height: 32)
-                        .foregroundStyle(.secondary)
-                default:
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(width: 32, height: 32)
-                }
-            }
-
-            // Channel info
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    if isCurrent {
-                        NowPlayingBars()
+            // Thumbnail + channel info — tapping this area plays the channel.
+            HStack(spacing: 8) {
+                AsyncImage(url: channel.imageURL) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 32, height: 32)
+                            .cornerRadius(4)
+                    case .failure:
+                        Image(systemName: "music.note")
+                            .frame(width: 32, height: 32)
+                            .foregroundStyle(.secondary)
+                    default:
+                        ProgressView()
+                            .controlSize(.small)
+                            .frame(width: 32, height: 32)
                     }
-                    Text(channel.name)
-                        .font(.body)
-                        .lineLimit(1)
-                        .foregroundStyle(isCurrent ? .blue : .primary)
                 }
-                if let desc = channel.description, !desc.isEmpty {
-                    Text(desc)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 4) {
+                        if isCurrent {
+                            NowPlayingBars()
+                        }
+                        Text(channel.name)
+                            .font(.body)
+                            .lineLimit(1)
+                            .foregroundStyle(isCurrent ? .blue : .primary)
+                    }
+                    if let desc = channel.description, !desc.isEmpty {
+                        Text(desc)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
+
+                Spacer()
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                appState.playChannel(channel)
             }
 
-            Spacer()
-
-            // Favorite star
             Button {
                 appState.toggleFavorite(channel)
             } label: {
@@ -108,13 +112,9 @@ private struct ChannelRow: View {
             RoundedRectangle(cornerRadius: 6)
                 .fill(isHovering ? Color.primary.opacity(0.1) : Color.clear)
         )
-        .contentShape(Rectangle())
         .listRowSeparator(.hidden)
         .onHover { hovering in
             isHovering = hovering
-        }
-        .onTapGesture {
-            appState.playChannel(channel)
         }
     }
 }
