@@ -42,17 +42,22 @@ struct NanodiApp: App {
                             Button {
                                 showScrobbleSettings = true
                             } label: {
-                                Text(
-                                    appState.isScrobbling
-                                        ? "nanodi — scrobbling as \(appState.lastFMUsername ?? "?")"
-                                        : "nanodi — not scrobbling"
-                                )
-                                .font(.caption)
-                                .foregroundStyle(foregroundColor)
+                                HStack(spacing: 4) {
+                                    Text("nanodi —")
+                                        .font(.caption)
+                                        .foregroundStyle(foregroundColor)
+                                        .fixedSize()
+                                    MarqueeText(
+                                        text: appState.isScrobbling
+                                            ? "scrobbling as \(appState.lastFMUsername ?? "?")"
+                                            : "not scrobbling",
+                                        font: .caption,
+                                        color: foregroundColor
+                                    )
+                                }
                             }
                             .buttonStyle(.plain)
                             .onHover { isHoveringScrobble = $0 }
-                            Spacer()
                             Button("Log Out") {
                                 appState.logout()
                             }
@@ -63,6 +68,7 @@ struct NanodiApp: App {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                     }
+                    .frame(width: 300)
                     .onAppear {
                         if appState.channels.isEmpty && !appState.isLoading {
                             Task { await appState.loadChannels() }

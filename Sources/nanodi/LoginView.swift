@@ -6,7 +6,7 @@ struct LoginView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text("Enter your Listen Key")
+            Text("Enter your di.fm listen key")
                 .font(.headline)
 
             TextField("xxxxxxxxxxxx", text: $listenKey)

@@ -28,22 +28,21 @@ struct NowPlayingStrip: View {
             VStack(alignment: .leading, spacing: 2) {
                 // Artist
                 if let track = player.currentTrack {
-                    Text(
-                        track.displayArtist.isEmpty
-                            ? player.currentChannel?.name ?? "" : track.displayArtist
+                    MarqueeText(
+                        text: track.displayArtist.isEmpty
+                            ? player.currentChannel?.name ?? "" : track.displayArtist,
+                        font: .subheadline.weight(.medium)
                     )
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .lineLimit(1)
-                    Text(track.displayTitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    MarqueeText(
+                        text: track.displayTitle,
+                        font: .caption,
+                        color: .secondary
+                    )
                 } else {
-                    Text(player.currentChannel?.name ?? "")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .lineLimit(1)
+                    MarqueeText(
+                        text: player.currentChannel?.name ?? "",
+                        font: .subheadline.weight(.medium)
+                    )
                     Text("Loading...")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -71,8 +70,7 @@ struct NowPlayingStrip: View {
                     }
                 }
             }
-
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // Controls
             HStack(spacing: 8) {
