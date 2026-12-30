@@ -5,7 +5,6 @@ struct ChannelListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Search bar
             TextField(
                 "Search channels...",
                 text: Binding(
@@ -51,7 +50,6 @@ private struct ChannelRow: View {
         let isFavorite = appState.favoriteIDs.contains(channel.id)
 
         HStack(spacing: 8) {
-            // Thumbnail + channel info — tapping this area plays the channel.
             HStack(spacing: 8) {
                 AsyncImage(url: channel.imageURL) { phase in
                     switch phase {
@@ -121,8 +119,6 @@ private struct ChannelRow: View {
 
 // MARK: - Now Playing Bars
 
-/// Animated equalizer bars — three small rectangles that pulse up and down
-/// with staggered timing, indicating "this channel is currently playing."
 private struct NowPlayingBars: View {
     @State private var animating = false
 
