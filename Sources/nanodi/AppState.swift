@@ -18,19 +18,14 @@ final class AppState {
     var searchText: String = ""
     var favoriteIDs: Set<Int> = []
 
-    // Last.fm scrobbling
-    // ... a few things to note: the API key and shared secret comes
-    // from the dedicated Secrets.swift file. The actual session key
-    // (specific to your user) is retrieved from the browser callback.
-    // If you are running this locally, you will need to create an
-    // API account and set up a local callback URL.
+    // The session key (specific to the user's own Last.fm account) comes
+    // back through the browser callback after they approve nanodi. The app
+    // holds no API key or secret: the nanodi Last.fm service signs each
+    // call (see LastFMClient).
     var lastFMSessionKey: String?
     var lastFMUsername: String?
     var isAwaitingLastFMLogin: Bool = false
     var lastFMLoginError: String?
-
-    let lastFMAPIKey = Secrets.lastFMAPIKey
-    let lastFMSecret = Secrets.lastFMSecret
 
     var isScrobbling: Bool {
         lastFMSessionKey != nil
@@ -132,7 +127,7 @@ final class AppState {
 
     private func syncScrobbleCredentials() {
         audioPlayer.lastFMCredentials = lastFMSessionKey.map {
-            LastFMCredentials(apiKey: lastFMAPIKey, secret: lastFMSecret, sessionKey: $0)
+            LastFMCredentials(sessionKey: $0)
         }
     }
 
@@ -150,7 +145,7 @@ final class AppState {
     private var callbackServer: LastFMCallbackServer?
 
     func startLastFMLogin() {
-        guard !isAwaitingLastFMLogin, !lastFMAPIKey.isEmpty, !lastFMSecret.isEmpty else { return }
+        guard !isAwaitingLastFMLogin else { return }
         lastFMLoginError = nil
         isAwaitingLastFMLogin = true
         callbackServer?.stop()
@@ -169,12 +164,7 @@ final class AppState {
             guard let self, let server = self.callbackServer else { return }
             do {
                 let callbackURL = try await server.start()
-                guard
-                    let authURL = LastFMClient.authURL(
-                        apiKey: self.lastFMAPIKey,
-                        callbackURL: callbackURL
-                    )
-                else {
+                guard let authURL = LastFMClient.authURL(callbackURL: callbackURL) else {
                     self.lastFMLoginError = "Could not build authorisation URL."
                     self.isAwaitingLastFMLogin = false
                     server.stop()
@@ -196,11 +186,7 @@ final class AppState {
 
         Task { [weak self] in
             guard let self else { return }
-            let session = await LastFMClient.getSession(
-                apiKey: self.lastFMAPIKey,
-                secret: self.lastFMSecret,
-                token: token
-            )
+            let session = await LastFMClient.getSession(token: token)
             self.isAwaitingLastFMLogin = false
             guard let session else {
                 self.lastFMLoginError = "Last.fm authorisation failed."
