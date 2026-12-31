@@ -17,13 +17,6 @@ ZIP_PATH="$BUILD_DIR/$APP_NAME-$VERSION.zip"
 
 cd "$PROJECT_DIR"
 
-# Warn while the Last.fm service URL is still the placeholder: such a build
-# plays fine but can't log in to Last.fm or scrobble.
-if grep -q 'lastfm.example.com' Sources/nanodi/LastFMClient.swift; then
-    echo "warning: LastFMClient.serviceURL is still the placeholder;" \
-         "Last.fm login and scrobbling won't work in this build." >&2
-fi
-
 # Build one slice per architecture and merge them with lipo. Building each
 # architecture on its own works with just the Command Line Tools; asking SwiftPM
 # for several at once (`--arch arm64 --arch x86_64`) requires Xcode.
@@ -52,8 +45,10 @@ lipo -create "${SLICES[@]}" -output "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 # - ATS: DI's .pls playlists point at plain-HTTP Icecast servers
 #   (http://prem1.di.fm:80 etc.), so insecure loads are allowed for di.fm and
 #   its subdomains only. Everything else the app talks to is HTTPS.
-# - ITSAppUsesNonExemptEncryption = false: only HTTPS and MD5 request signing,
-#   which are exempt. Read by App Store Connect; harmless elsewhere.
+# - ITSAppUsesNonExemptEncryption = false: the app's only encryption is HTTPS,
+#   which is exempt. Read by App Store Connect; harmless elsewhere.
+# - CFBundleIdentifier is nanodi.app reversed. It is also the app's preferences
+#   domain, so changing it after a release resets every user's settings.
 cat > "$APP_BUNDLE/Contents/Info.plist" << PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -62,7 +57,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << PLIST
     <key>CFBundleName</key>
     <string>nanodi</string>
     <key>CFBundleIdentifier</key>
-    <string>com.nanodi.app</string>
+    <string>app.nanodi</string>
     <key>CFBundleVersion</key>
     <string>$BUILD_NUMBER</string>
     <key>CFBundleShortVersionString</key>

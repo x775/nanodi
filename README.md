@@ -1,7 +1,7 @@
 # nanodi
 
 A lightweight macOS menu-bar player for [Digitally Imported (di.fm)](https://www.di.fm),
-with optional Last.fm scrobbling.
+with optional Last.fm scrobbling. Website: [nanodi.app](https://nanodi.app).
 
 nanodi is an independent app, not an official Digitally Imported product. It
 uses di.fm with DI's permission.
@@ -42,10 +42,12 @@ Scrobbling is optional. In the menu, click the "not scrobbling" line, then
 your own account and approve nanodi.
 
 nanodi contains no Last.fm API credentials, so building from source needs no
-Last.fm setup. Last.fm calls go through a small nanodi service that holds
-the app's API key and shared secret, signs each request and forwards it to
-Last.fm. Your Last.fm session key and the tracks you scrobble pass through that
-service on their way to Last.fm. No requests are logged.
+Last.fm setup. Last.fm calls go through a small nanodi service
+(`lastfm.nanodi.app`) that holds the app's API key and shared secret, signs
+each request and forwards it to Last.fm. Your Last.fm session key and the
+tracks you scrobble pass through that service on their way to Last.fm. No
+requests are logged. The [privacy page](https://nanodi.app/privacy/) lists
+everything nanodi stores and sends.
 
 ## Building
 
@@ -59,3 +61,5 @@ make build    # just build
 
 To build a release, run `scripts/build-app.sh`. It builds a universal (Apple
 Silicon + Intel) `nanodi.app`, ad-hoc signs it and zips it, all in `.build/`.
+
+The website lives in `site/`: plain static files with no build step.

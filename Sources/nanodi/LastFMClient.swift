@@ -21,7 +21,7 @@ struct LastFMCredentials {
 ///   requires), forwards to `https://ws.audioscrobbler.com/2.0/` and returns
 ///   Last.fm's response unchanged.
 enum LastFMClient {
-    static let serviceURL = URL(string: "https://lastfm.example.com")!
+    static let serviceURL = URL(string: "https://lastfm.nanodi.app")!
     private static let apiURL = serviceURL.appending(path: "2.0/")
 
     // MARK: - Web Auth

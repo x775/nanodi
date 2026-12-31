@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · nanodi</title>
+  <meta name="description" content="What nanodi stores on your Mac and which servers it talks to.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="../" aria-label="nanodi home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="#62b9f2"/><g fill="#fff"><rect x="7" y="14" width="4.5" height="10" rx="2.25"/><rect x="13.75" y="8" width="4.5" height="16" rx="2.25"/><rect x="20.5" y="16" width="4.5" height="8" rx="2.25"/></g></svg>
+      nanodi
+    </a>
+    <nav><a href="https://github.com/x775/nanodi">GitHub</a></nav>
+  </header>
+
+  <main class="wrap article">
+    <h1>Privacy</h1>
+    <p class="note updated">Last updated 31 December 2026</p>
+
+    <p class="lede">nanodi has no accounts, analytics, crash reporting or
+      advertising. This page lists everything it stores and every server it
+      talks to.</p>
+
+    <section>
+      <h2>On your Mac</h2>
+      <p>nanodi keeps these in its preferences on your Mac:</p>
+      <ul>
+        <li>your di.fm listen key;</li>
+        <li>the channels you have starred;</li>
+        <li>if you connect Last.fm, your Last.fm username and session key.</li>
+      </ul>
+      <p class="after-list"><span class="ui">Log Out</span> removes the
+        listen key. <span class="ui">Disconnect</span>, on the Last.fm screen,
+        removes your Last.fm details.</p>
+    </section>
+
+    <section>
+      <h2>Digitally Imported</h2>
+      <p>To list channels, show what's playing and play music, nanodi connects
+        directly to Digitally Imported's servers. Your listen key is sent to
+        them when you play a channel, as it is with any di.fm player.
+        Digitally Imported's own privacy policy covers what they do with it.</p>
+    </section>
+
+    <section>
+      <h2>Last.fm</h2>
+      <p>This applies only if you connect Last.fm.</p>
+      <p>You sign in on last.fm itself, so nanodi never sees your Last.fm
+        password. While you listen, nanodi sends the artist, title and length
+        of each track, when it started and your Last.fm session key to
+        <code>lastfm.nanodi.app</code>. That service adds nanodi's Last.fm API
+        signature and passes the request straight on to Last.fm. It does not
+        store or log requests.</p>
+      <p>Last.fm's own privacy policy covers what happens there.</p>
+    </section>
+
+    <section>
+      <h2>This website</h2>
+      <p>nanodi.app sets no cookies, runs no analytics and loads nothing from
+        other sites.</p>
+    </section>
+
+    <section>
+      <h2>Questions</h2>
+      <p>Open an issue on <a href="https://github.com/x775/nanodi/issues">GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>nanodi is an independent app, not an official Digitally Imported
+      product. It uses di.fm with DI's permission.</p>
+    <p><a href="https://github.com/x775/nanodi">Source on GitHub</a> ·
+      <a href="./">Privacy</a></p>
+  </footer>
+</body>
+</html>
