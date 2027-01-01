@@ -21,8 +21,8 @@
     <h1>Privacy</h1>
     <p class="note updated">Last updated 31 December 2026</p>
 
-    <p class="lede">nanodi has no accounts, analytics, crash reporting or
-      advertising. This page lists everything it stores and every server it
+    <p class="lede"><strong>In short:</strong> nanodi has no accounts, analytics, crash reporting or
+      advertising, and the source is available via GitHub. This page lists everything nanodi stores, how, and every server it
       talks to.</p>
 
     <section>
@@ -30,20 +30,21 @@
       <p>nanodi keeps these in its preferences on your Mac:</p>
       <ul>
         <li>your di.fm listen key;</li>
-        <li>the channels you have starred;</li>
+        <li>the channels you have starred; and</li>
         <li>if you connect Last.fm, your Last.fm username and session key.</li>
       </ul>
       <p class="after-list"><span class="ui">Log Out</span> removes the
         listen key. <span class="ui">Disconnect</span>, on the Last.fm screen,
-        removes your Last.fm details.</p>
+        removes your Last.fm details. No data leaves your local machine.</p>
     </section>
 
     <section>
       <h2>Digitally Imported</h2>
-      <p>To list channels, show what's playing and play music, nanodi connects
+      <p>To list channels, show what is playing, and to play music, nanodi connects
         directly to Digitally Imported's servers. Your listen key is sent to
         them when you play a channel, as it is with any di.fm player.
-        Digitally Imported's own privacy policy covers what they do with it.</p>
+      </p>
+      <p>Please refer to Digitally Imported's own privacy policy for more information.</p>
     </section>
 
     <section>
@@ -52,29 +53,29 @@
       <p>You sign in on last.fm itself, so nanodi never sees your Last.fm
         password. While you listen, nanodi sends the artist, title and length
         of each track, when it started and your Last.fm session key to
-        <code>lastfm.nanodi.app</code>. That service adds nanodi's Last.fm API
-        signature and passes the request straight on to Last.fm. It does not
-        store or log requests.</p>
-      <p>Last.fm's own privacy policy covers what happens there.</p>
+        <code>lastfm.nanodi.app</code>. nanodi then adds its Last.fm API
+        signature and passes the request straight to Last.fm to register your scrobble.
+        It does not store or log requests.</p>
+      <p>Please refer to Last.fm's own privacy policy for more information.</p>
     </section>
 
     <section>
       <h2>This website</h2>
-      <p>nanodi.app sets no cookies, runs no analytics and loads nothing from
-        other sites.</p>
+      <p>nanodi.app is a static website without cookies and analytics.</p>
     </section>
 
     <section>
       <h2>Questions</h2>
-      <p>Open an issue on <a href="https://github.com/x775/nanodi/issues">GitHub</a>.</p>
+      <p>Please open an issue on <a href="https://github.com/x775/nanodi/issues">GitHub</a>.</p>
     </section>
   </main>
 
   <footer class="site-footer wrap">
     <p>nanodi is an independent app, not an official Digitally Imported
-      product. It uses di.fm with DI's permission.</p>
+      product.</p>
+    <p>Not affiliated with Digitally Imported nor Last.fm.</p>
     <p><a href="https://github.com/x775/nanodi">Source on GitHub</a> ·
-      <a href="./">Privacy</a></p>
+      <a href="privacy/">Privacy</a></p>
   </footer>
 </body>
 </html>
