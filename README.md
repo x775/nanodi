@@ -1,10 +1,19 @@
-# nanodi
+<p align="center">
+  <img src="assets/icon.png" width="128" alt="nanodi icon">
+</p>
 
-nanodi plays Digitally Imported's channels from the macOS menu bar and optionally scrobbles to Last.fm. Stays out of the way and uses minimal resources and battery. Simple, as it should be.
+<h1 align="center">nanodi</h1>
 
-<a href="https://nanodi.app"><img src="site/preview.png" width="592" alt="nanodi open in the macOS menu bar"></a>
+<p align="center">
+  nanodi plays Digitally Imported's channels from the macOS menu bar and optionally scrobbles to Last.fm.<br>
+  Stays out of the way and uses minimal resources and battery. Simple, as it should be.
+</p>
 
-nanodi is not affiliated with Digitally Imported nor Last.fm.
+<p align="center">
+  <a href="https://nanodi.app"><img src="site/preview.png" width="592" alt="nanodi open in the macOS menu bar"></a>
+</p>
+
+<p align="center"><sub>nanodi is not affiliated with Digitally Imported nor Last.fm.</sub></p>
 
 ## Installing
 
@@ -22,7 +31,7 @@ Should you encounter any problems, please create an issue.
 
 ## Last.fm scrobbling
 
-This functionality is entirely pptional.
+This functionality is entirely optional.
 Scrobbles go through a small nanodi service (`lastfm.nanodi.app`) that signs them with nanodi's Last.fm API key and passes them on. 
 No requests are logged.
 The [privacy page](https://nanodi.app/privacy/) lists everything nanodi stores and sends.

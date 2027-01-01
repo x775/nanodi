@@ -40,6 +40,9 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 # Merge the per-architecture binaries into one universal binary
 lipo -create "${SLICES[@]}" -output "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
+# App icon, shown in Finder, Get Info and the "Open Anyway" prompt
+cp "$PROJECT_DIR/assets/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+
 # Create Info.plist
 # - LSUIElement = true hides the app from Dock and App Switcher (menu bar only).
 # - ATS: DI's .pls playlists point at plain-HTTP Icecast servers
@@ -64,6 +67,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << PLIST
     <string>$VERSION</string>
     <key>CFBundleExecutable</key>
     <string>nanodi</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>LSMinimumSystemVersion</key>
