@@ -60,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def address(self):
-        # Caddy puts the visitor's IP in X-Forwarded-For, replacing anything
+        # nginx puts the visitor's IP in X-Forwarded-For, replacing anything
         # the visitor sent there. An IPv6 user can usually pick any address in
         # a /64, so a whole /64 counts as one address.
         ip = ipaddress.ip_address(self.headers.get("X-Forwarded-For", self.client_address[0]))

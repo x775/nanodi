@@ -4,8 +4,8 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 /opt/nanodi-lastfm/lastfm.py
-EnvironmentFile=/etc/nanodi-lastfm.env
+ExecStart=/usr/bin/python3 /opt/nanodi/lastfm.py
+EnvironmentFile=/opt/nanodi/lastfm.env
 DynamicUser=yes
 Restart=on-failure
 # A flood can't take more than this from the VPS; past it, requests are refused.
