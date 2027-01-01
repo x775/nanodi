@@ -15,10 +15,37 @@ final class AudioPlayer {
     // MARK: - Private
 
     private var player: AVPlayer?
-    private var playStartedAt: Date?
     private var statusObservation: NSKeyValueObservation?
     private var pollTask: Task<Void, Never>?
     private var timer: Timer?
+
+    /// Stretches of time the stream was actually playing. A track counts as
+    /// heard only for the part of these that falls within it, so time spent
+    /// paused, failed or asleep is never scrobbled.
+    private var listened: [(start: Date, end: Date)] = []
+    private var listeningSince: Date?
+    /// The current track still has to be sent to Last.fm as now playing; it
+    /// is held back while paused and sent on resume.
+    private var nowPlayingPending = false
+
+    init() {
+        // A sleeping Mac plays nothing, so sleep ends a stretch of listening
+        // like pausing does. Both notifications arrive on the main thread.
+        let center = NSWorkspace.shared.notificationCenter
+        _ = center.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopListening() }
+        }
+        _ = center.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isPlaying else { return }
+                self.startListening()
+            }
+        }
+    }
 
     // MARK: - Computed
 
@@ -69,6 +96,7 @@ final class AudioPlayer {
                 Task { @MainActor [weak self] in
                     self?.errorMessage = message
                     self?.isPlaying = false
+                    self?.stopListening()
                 }
             }
         }
@@ -78,7 +106,7 @@ final class AudioPlayer {
 
         currentChannel = channel
         isPlaying = true
-        playStartedAt = Date()
+        startListening()
 
         startTimer()
         startPolling(channelId: channel.id)
@@ -87,11 +115,14 @@ final class AudioPlayer {
     func pause() {
         player?.pause()
         isPlaying = false
+        stopListening()
     }
 
     func resume() {
         player?.play()
         isPlaying = true
+        startListening()
+        Task { await sendNowPlayingIfPending() }
     }
 
     func togglePlayPause() {
@@ -114,6 +145,30 @@ final class AudioPlayer {
         currentTrack = nil
         currentArtImage = nil
         errorMessage = nil
+        listened = []
+        listeningSince = nil
+        nowPlayingPending = false
+    }
+
+    // MARK: - Listening Time
+
+    private func startListening() {
+        if listeningSince == nil { listeningSince = Date() }
+    }
+
+    private func stopListening() {
+        guard let since = listeningSince else { return }
+        listened.append((since, Date()))
+        listeningSince = nil
+    }
+
+    /// Seconds the stream was playing between `start` and `end`.
+    private func secondsListened(from start: Date, to end: Date) -> TimeInterval {
+        var stretches = listened
+        if let since = listeningSince { stretches.append((since, Date())) }
+        return stretches.reduce(0) { total, stretch in
+            total + max(0, min(stretch.end, end).timeIntervalSince(max(stretch.start, start)))
+        }
     }
 
     // MARK: - Timer (live elapsed)
@@ -204,7 +259,12 @@ final class AudioPlayer {
             identity = newIdentity
 
             await scrobbleIfNeeded(previousTrack)
-            await updateNowPlaying(track)
+            // Listening that ended before this track began can't count towards it.
+            if let started = track.startedAt {
+                listened.removeAll { $0.end <= started }
+            }
+            nowPlayingPending = true
+            await sendNowPlayingIfPending()
 
             if let artURL = track.fullArtURL {
                 currentArtImage = await downloadArt(from: artURL)
@@ -223,10 +283,11 @@ final class AudioPlayer {
         else { return }
 
         // Last.fm rule: only scrobble once a track has been heard for at least
-        // half its length, or 4 minutes, whichever is shorter. `playStartedAt`
-        // discounts the portion that aired before we tuned in.
-        let listenStart = max(started, playStartedAt ?? started)
-        let heard = Date().timeIntervalSince(listenStart)
+        // half its length, or 4 minutes, whichever is shorter. Only time the
+        // stream was playing during the track counts: not what aired before we
+        // tuned in, nor time spent paused or asleep.
+        let ended = started.addingTimeInterval(TimeInterval(duration))
+        let heard = secondsListened(from: started, to: ended)
         guard heard >= min(Double(duration) / 2, 240) else { return }
 
         await LastFMClient.scrobble(
@@ -236,6 +297,13 @@ final class AudioPlayer {
             duration: duration,
             timestamp: Int(started.timeIntervalSince1970)
         )
+    }
+
+    /// Sends the current track as now playing, once, and only while playing.
+    private func sendNowPlayingIfPending() async {
+        guard nowPlayingPending, isPlaying, let track = currentTrack else { return }
+        nowPlayingPending = false
+        await updateNowPlaying(track)
     }
 
     private func updateNowPlaying(_ track: TrackInfo) async {
