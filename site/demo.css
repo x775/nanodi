@@ -1,0 +1,304 @@
+/* The simulated menu bar on the home page. Sizes follow the app's SwiftUI
+   views (a 300-point-wide menu, 48-point artwork, 32-point channel images),
+   so on a Mac it is shown at the same size as the real thing. */
+
+/* Light and dark follow the page's color-scheme (see style.css), so the
+   simulated Mac matches the site: macOS's own light and dark colours. */
+.demo {
+  --primary: light-dark(rgba(0, 0, 0, 0.85), rgba(255, 255, 255, 0.86));
+  --secondary: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.55));
+  --tertiary: light-dark(rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.3));
+  --separator: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --blue: light-dark(#007aff, #0a84ff);
+  --red: light-dark(#ff3b30, #ff453a);
+  --yellow: light-dark(#ffc700, #ffd60a);
+  --wallpaper:
+    radial-gradient(120% 90% at 15% 0%, light-dark(#cfe9fb, #1e3c58) 0%, transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, light-dark(#dcd6fa, #2f2752) 0%, transparent 60%),
+    linear-gradient(160deg, light-dark(#e8f3fc, #121c28), light-dark(#efeafb, #1a1628));
+  --screen-shadow:
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)),
+    0 24px 50px -24px light-dark(rgba(20, 60, 100, 0.4), rgba(0, 0, 0, 0.7));
+  --menubar: light-dark(rgba(255, 255, 255, 0.5), rgba(20, 20, 24, 0.45));
+  --status-open: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.2));
+  --menu: light-dark(rgba(242, 242, 244, 0.88), rgba(38, 38, 42, 0.88));
+  --menu-shadow:
+    inset 0 0 0 0.5px light-dark(transparent, rgba(255, 255, 255, 0.14)),
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.6)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+  --field: light-dark(#fff, rgba(255, 255, 255, 0.07));
+  --field-edge:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2)),
+    inset 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.08), transparent);
+  --placeholder: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+  --hover: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --push: light-dark(#fff, rgba(255, 255, 255, 0.22));
+  --push-edge:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.35)),
+    0 0.5px 1.5px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.3));
+  margin: 0 0 2.5rem;
+}
+
+.demo-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.demo-screen {
+  position: relative;
+  height: 470px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--wallpaper);
+  box-shadow: var(--screen-shadow);
+  color: var(--primary);
+  font: 13px/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  text-align: left;
+}
+
+/* :where() keeps this reset at zero specificity, so the classes below win. */
+:where(.demo) button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.demo button:focus-visible { outline: 2px solid var(--blue); outline-offset: -1px; border-radius: 5px; }
+
+.demo svg { display: block; }
+
+/* Menu bar */
+
+.demo-menubar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 8px;
+  background: var(--menubar);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  font-weight: 500;
+}
+
+.demo-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 5px;
+}
+.demo-status svg { width: 16px; height: 16px; }
+.demo-battery svg { width: 25px; height: 12px; }
+.demo-nanodi.is-open { background: var(--status-open); }
+
+.demo .icon-wave { display: none; }
+.demo.is-playing .icon-wave { display: block; }
+.demo.is-playing .icon-radio { display: none; }
+
+.demo-clock { padding: 0 7px; white-space: nowrap; }
+
+/* The menu window */
+
+.demo-menu {
+  position: absolute;
+  top: 31px;
+  right: 16px;
+  width: 300px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--menu);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: var(--menu-shadow);
+}
+
+/* Now playing */
+
+.np {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--separator);
+}
+.np[hidden] { display: none; }
+
+.np-art {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, hsl(var(--h) 80% 76%), hsl(calc(var(--h) + 35) 65% 56%));
+}
+
+.np-info { flex: 1; min-width: 0; }
+
+.np-artist, .np-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.np-artist { font-size: 11px; font-weight: 500; }
+.np-title { margin-top: 2px; color: var(--secondary); font-size: 10px; }
+
+.np-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: var(--tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.np-votes, .np-votes > span { display: inline-flex; align-items: center; }
+.np-votes { gap: 6px; }
+.np-votes > span { gap: 2px; }
+.np-votes svg { width: 10px; height: 10px; fill: currentColor; }
+.thumb-down svg { transform: rotate(180deg); }
+
+.np-controls { display: flex; gap: 8px; }
+.np-controls svg { width: 16px; height: 16px; fill: var(--primary); }
+.np-toggle .i-play { display: none; }
+.demo:not(.is-playing) .np-toggle .i-play { display: block; }
+.demo:not(.is-playing) .np-toggle .i-pause { display: none; }
+
+/* Search */
+
+.search { padding: 6px 8px; }
+
+.search input {
+  display: block;
+  width: 100%;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  outline: none;
+  background: var(--field);
+  box-shadow: var(--field-edge);
+  color: var(--primary);
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search input::placeholder { color: var(--placeholder); }
+.search input:focus { box-shadow: var(--field-edge), 0 0 0 3.5px rgba(0, 122, 255, 0.45); }
+
+/* Channel list */
+
+.demo .channels {
+  height: 264px;
+  margin: 0;
+  padding: 2px 6px 6px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.demo .channels li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.demo .channels li[hidden] { display: none; }
+.demo .channels li:hover { background: var(--hover); }
+
+.ch-play {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.ch-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, hsl(var(--h) 80% 76%), hsl(calc(var(--h) + 35) 65% 56%));
+}
+
+.ch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ch-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ch-label, .ch-desc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ch-desc { color: var(--secondary); font-size: 10px; }
+.is-current .ch-label { color: var(--blue); }
+
+.bars { display: none; align-items: center; gap: 1.5px; height: 8px; }
+.is-current .bars { display: inline-flex; }
+.bars i {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--blue);
+  animation: demo-bar 0.4s ease-in-out infinite alternate;
+}
+.bars i:nth-child(2) { animation-delay: 0.15s; }
+.bars i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes demo-bar { to { height: 8px; } }
+
+.ch-star {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--secondary);
+}
+.ch-star svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.is-fav .ch-star { color: var(--yellow); }
+.is-fav .ch-star svg { fill: currentColor; }
+
+/* Footer line */
+
+.menu-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--separator);
+}
+
+.scrobble {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--red);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mac-btn {
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--push);
+  box-shadow: var(--push-edge);
+  white-space: nowrap;
+}
+
+/* Caption */
+
+.demo figcaption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Very narrow phones: let the menu shrink to fit. */
+@media (max-width: 22rem) {
+  .demo-menu { width: calc(100% - 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars i { animation: none; height: 6px; }
+}

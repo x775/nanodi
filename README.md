@@ -1,40 +1,41 @@
 # nanodi
 
-A lightweight macOS menu-bar player for [Digitally Imported (di.fm)](https://www.di.fm),
-with optional Last.fm scrobbling.
+nanodi plays Digitally Imported's channels from the macOS menu bar and optionally scrobbles to Last.fm. Stays out of the way and uses minimal resources and battery. Simple, as it should be.
+
+<a href="https://nanodi.app"><img src="site/preview.png" width="592" alt="nanodi open in the macOS menu bar"></a>
+
+nanodi is not affiliated with Digitally Imported nor Last.fm.
+
+## Installing
+
+You need macOS 14 or later (Apple Silicon or Intel) and a di.fm Premium subscription.
+
+1. Download the [latest release](https://github.com/x775/nanodi/releases/latest), open the zip and move `nanodi.app` to Applications.
+2. Open it. Since nanodi is not notarised, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+3. nanodi has no window or Dock icon. Click the radio icon in the menu bar and paste your di.fm listen key, found in your di.fm account settings. If you cannot see the icon, your menu bar may be full.
+4. You can optionally link your Last.fm account to scrobble by clicking the "not scrobbling" line.
+
+Please note that nanodi does not automatically update itself. 
+You can use the **Watch → Custom → Releases** functionality on this repository to be notified about a new release. 
+To update, replace the app and click **Open Anyway** again; your settings are kept. 
+Should you encounter any problems, please create an issue.
+
+## Last.fm scrobbling
+
+This functionality is entirely pptional.
+Scrobbles go through a small nanodi service (`lastfm.nanodi.app`) that signs them with nanodi's Last.fm API key and passes them on. 
+No requests are logged.
+The [privacy page](https://nanodi.app/privacy/) lists everything nanodi stores and sends.
 
 ## Building
 
-Requires the Swift toolchain (Swift 6.3+) and macOS 14+.
+If you wish to build locally, please clone the repository and proceed. 
+Xcode is not required, though you do need Swift 6.3+ and macOS 14+.
+Once cloned, please proceed with either command listed below:
 
 ```sh
-make run      # configure Last.fm (first run only), build, and launch
+make run      # build and launch
 make build    # just build
 ```
 
-On the first build you'll be prompted for Last.fm credentials (see below).
-You can re-run that step any time with `make setup`.
-
-## Last.fm setup
-
-Scrobbling needs a Last.fm API application — **each person who builds from
-source supplies their own.** The credentials live in
-`Sources/nanodi/Secrets.swift`, which is git-ignored and never committed.
-
-1. Register an app at <https://www.last.fm/api/account/create> to get an
-   **API key** and **shared secret**.
-2. Run `make setup` (or just `make run`) and paste them when prompted.
-
-   Prefer to do it by hand? Copy the template instead:
-
-   ```sh
-   cp Sources/nanodi/Secrets.swift.example Sources/nanodi/Secrets.swift
-   # then edit Secrets.swift and fill in your key + secret
-   ```
-
-If you skip this, the app still runs — you just won't be able to scrobble.
-
-> **Note on secrets:** in any distributed native app these values are embedded
-> in the shipped binary and are technically recoverable. That's inherent to a
-> client-only Last.fm app (there's no server to keep them on). Use a dedicated
-> API key and don't reuse the secret elsewhere.
+`scripts/build-app.sh` builds a universal, ad-hoc signed `nanodi.app` and a release zip in `.build/`.

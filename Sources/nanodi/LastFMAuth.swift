@@ -2,13 +2,14 @@ import Foundation
 import Network
 
 /// A tiny one-shot HTTP server that receives the Last.fm Web Auth callback.
-///
 /// Used to implement the openwebscrobbler-style "Log in with Last.fm" flow:
-/// we spin this up on a random localhost port, point the user at
-///   https://www.last.fm/api/auth/?api_key=…&cb=http://127.0.0.1:<port>/callback
-/// and the moment they approve, Last.fm redirects back here carrying
-/// `?token=…`. We pluck the token, return a "you can close this tab" page, and
-/// hand the token off so the app can exchange it for a permanent session.
+///
+/// (1) we spin this up on a random localhost port,
+/// (2) point the user at
+///     https://www.last.fm/api/auth/?api_key=…&cb=http://127.0.0.1:<port>/callback
+/// (3) and the moment they approve, Last.fm redirects back here carrying `?token=…`
+/// (4) we grab the token, return a "you can close this tab" page, and
+/// (5) hand the token off so the app can exchange it for a permanent session
 ///
 /// Token format per the docs: `<callback>/?token=xxxxxxx`.
 final class LastFMCallbackServer: @unchecked Sendable {
@@ -17,12 +18,16 @@ final class LastFMCallbackServer: @unchecked Sendable {
     private var connections: [NWConnection] = []
     private var stopped = false
 
-    /// Called exactly once, with the token, on the main actor.
+    /// Called exactly once, with the token, on the main actor
     let onToken: @MainActor @Sendable (String) -> Void
 
     init(onToken: @escaping @MainActor @Sendable (String) -> Void) throws {
-        // No `on:` argument ⇒ the OS picks a free ephemeral port.
-        self.listener = try NWListener(using: .tcp)
+        // Accept connections from this Mac only: the browser redirect goes to
+        // 127.0.0.1, so there's no reason to listen on other interfaces.
+        // Port `.any` ⇒ the OS picks a free ephemeral port.
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
+        self.listener = try NWListener(using: parameters)
         self.onToken = onToken
     }
 
