@@ -26,7 +26,7 @@
 
   <main class="wrap article">
     <h1>Privacy</h1>
-    <p class="note updated">Last updated 31 December 2026</p>
+    <p class="note updated">Last updated 1 January 2027</p>
 
     <p class="lede"><strong>In short:</strong> nanodi has no accounts, analytics, crash reporting or
       advertising, and the source is available via GitHub. This page lists everything nanodi stores, how, and every server it
@@ -63,7 +63,10 @@
         of each track, when it started and your Last.fm session key to
         <code>lastfm.nanodi.app</code>. nanodi then adds its Last.fm API
         signature and passes the request straight to Last.fm to register your scrobble.
-        No requests are logged or stored.</p>
+        No requests are logged or stored. To handle spam, the server counts
+        requests per IP address in memory and clears the counts every minute.
+        An address that sends too many is blocked for an hour, and kept in
+        memory until then. Nothing is written to persistent storage.</p>
       <p>Please refer to Last.fm's own privacy policy for more information.</p>
     </section>
 
