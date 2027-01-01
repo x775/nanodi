@@ -2,14 +2,40 @@
    views (a 300-point-wide menu, 48-point artwork, 32-point channel images),
    so on a Mac it is shown at the same size as the real thing. */
 
+/* Light and dark follow the page's color-scheme (see style.css), so the
+   simulated Mac matches the site: macOS's own light and dark colours. */
 .demo {
-  --primary: rgba(0, 0, 0, 0.85);
-  --secondary: rgba(0, 0, 0, 0.5);
-  --tertiary: rgba(0, 0, 0, 0.28);
-  --separator: rgba(0, 0, 0, 0.1);
-  --blue: #007aff;
-  --red: #ff3b30;
-  --yellow: #ffc700;
+  --primary: light-dark(rgba(0, 0, 0, 0.85), rgba(255, 255, 255, 0.86));
+  --secondary: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.55));
+  --tertiary: light-dark(rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.3));
+  --separator: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --blue: light-dark(#007aff, #0a84ff);
+  --red: light-dark(#ff3b30, #ff453a);
+  --yellow: light-dark(#ffc700, #ffd60a);
+  --wallpaper:
+    radial-gradient(120% 90% at 15% 0%, light-dark(#cfe9fb, #1e3c58) 0%, transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, light-dark(#dcd6fa, #2f2752) 0%, transparent 60%),
+    linear-gradient(160deg, light-dark(#e8f3fc, #121c28), light-dark(#efeafb, #1a1628));
+  --screen-shadow:
+    0 0 0 1px light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)),
+    0 24px 50px -24px light-dark(rgba(20, 60, 100, 0.4), rgba(0, 0, 0, 0.7));
+  --menubar: light-dark(rgba(255, 255, 255, 0.5), rgba(20, 20, 24, 0.45));
+  --status-open: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.2));
+  --menu: light-dark(rgba(242, 242, 244, 0.88), rgba(38, 38, 42, 0.88));
+  --menu-shadow:
+    inset 0 0 0 0.5px light-dark(transparent, rgba(255, 255, 255, 0.14)),
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.6)),
+    0 12px 32px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+  --field: light-dark(#fff, rgba(255, 255, 255, 0.07));
+  --field-edge:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2)),
+    inset 0 0.5px 1px light-dark(rgba(0, 0, 0, 0.08), transparent);
+  --placeholder: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+  --hover: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --push: light-dark(#fff, rgba(255, 255, 255, 0.22));
+  --push-edge:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.35)),
+    0 0.5px 1.5px light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.3));
   margin: 0 0 2.5rem;
 }
 
@@ -20,11 +46,8 @@
   height: 470px;
   overflow: hidden;
   border-radius: 14px;
-  background:
-    radial-gradient(120% 90% at 15% 0%, #cfe9fb 0%, transparent 60%),
-    radial-gradient(90% 80% at 100% 100%, #dcd6fa 0%, transparent 60%),
-    linear-gradient(160deg, #e8f3fc, #efeafb);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 24px 50px -24px rgba(20, 60, 100, 0.4);
+  background: var(--wallpaper);
+  box-shadow: var(--screen-shadow);
   color: var(--primary);
   font: 13px/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   text-align: left;
@@ -53,7 +76,7 @@
   gap: 2px;
   height: 26px;
   padding: 0 8px;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--menubar);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
   font-weight: 500;
@@ -69,7 +92,7 @@
 }
 .demo-status svg { width: 16px; height: 16px; }
 .demo-battery svg { width: 25px; height: 12px; }
-.demo-nanodi.is-open { background: rgba(0, 0, 0, 0.12); }
+.demo-nanodi.is-open { background: var(--status-open); }
 
 .demo .icon-wave { display: none; }
 .demo.is-playing .icon-wave { display: block; }
@@ -86,10 +109,10 @@
   width: 300px;
   overflow: hidden;
   border-radius: 10px;
-  background: rgba(242, 242, 244, 0.88);
+  background: var(--menu);
   -webkit-backdrop-filter: blur(30px) saturate(1.8);
   backdrop-filter: blur(30px) saturate(1.8);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--menu-shadow);
 }
 
 /* Now playing */
@@ -153,15 +176,15 @@
   border: 0;
   border-radius: 4px;
   outline: none;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), inset 0 0.5px 1px rgba(0, 0, 0, 0.08);
+  background: var(--field);
+  box-shadow: var(--field-edge);
   color: var(--primary);
   font: inherit;
   -webkit-appearance: none;
   appearance: none;
 }
-.search input::placeholder { color: rgba(0, 0, 0, 0.3); }
-.search input:focus { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 0 0 3.5px rgba(0, 122, 255, 0.45); }
+.search input::placeholder { color: var(--placeholder); }
+.search input:focus { box-shadow: var(--field-edge), 0 0 0 3.5px rgba(0, 122, 255, 0.45); }
 
 /* Channel list */
 
@@ -183,7 +206,7 @@
   border-radius: 6px;
 }
 .demo .channels li[hidden] { display: none; }
-.demo .channels li:hover { background: rgba(0, 0, 0, 0.1); }
+.demo .channels li:hover { background: var(--hover); }
 
 .ch-play {
   display: flex;
@@ -257,8 +280,8 @@
 .mac-btn {
   padding: 1px 8px;
   border-radius: 5px;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 0.5px 1.5px rgba(0, 0, 0, 0.2);
+  background: var(--push);
+  box-shadow: var(--push-edge);
   white-space: nowrap;
 }
 
