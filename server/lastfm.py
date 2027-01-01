@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 API_KEY = os.environ["LASTFM_API_KEY"]
 SHARED_SECRET = os.environ["LASTFM_SHARED_SECRET"]
+PORT = int(os.environ.get("PORT", "8417"))
 LASTFM_API = "https://ws.audioscrobbler.com/2.0/"
 LASTFM_AUTH = "https://www.last.fm/api/auth/"
 METHODS = {"auth.getSession", "track.updateNowPlaying", "track.scrobble"}
@@ -131,4 +132,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
