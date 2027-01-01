@@ -21,7 +21,7 @@ You need macOS 14 or later (Apple Silicon or Intel) and a di.fm Premium subscrip
 
 1. Download the [latest release](https://github.com/x775/nanodi/releases/latest), open the zip and move `nanodi.app` to Applications.
 2. Open it. Since nanodi is not notarised, go to **System Settings → Privacy & Security** and click **Open Anyway**.
-3. nanodi has no window or Dock icon. Click the radio icon in the menu bar and paste your di.fm listen key, found in your di.fm account settings. If you cannot see the icon, your menu bar may be full.
+3. nanodi lives in the menu bar; click the radio icon in the menu bar and paste your di.fm listen key to get started. If you cannot see the icon, your menu bar may be full.
 4. You can optionally link your Last.fm account to scrobble by clicking the "not scrobbling" line.
 
 Please note that nanodi does not automatically update itself. 
