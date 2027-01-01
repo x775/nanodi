@@ -7,10 +7,8 @@ PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$PROJECT_DIR/.build"
 APP_NAME="nanodi"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
-VERSION="0.1.0"
+VERSION="1.0.0"
 BUILD_NUMBER="1"
-# Keep in step with `platforms` in Package.swift: the app uses @Observable,
-# which needs macOS 14, so it must not be offered to anything older.
 MIN_MACOS="14.0"
 ARCHS=(arm64 x86_64)
 ZIP_PATH="$BUILD_DIR/$APP_NAME-$VERSION.zip"
@@ -30,7 +28,7 @@ done
 
 echo "Creating app bundle at $APP_BUNDLE..."
 
-# Clean up any previous bundle
+# Clean up any previous bundle...
 rm -rf "$APP_BUNDLE"
 
 # Create the app bundle directory structure
@@ -98,10 +96,6 @@ cat > "$APP_BUNDLE/Contents/Info.plist" << PLIST
 </plist>
 PLIST
 
-# Ad-hoc signature ("-"): free, needs no Apple Developer account. Apple Silicon
-# Macs refuse to run unsigned arm64 code, and signing the whole bundle seals
-# Info.plist so a downloaded copy isn't reported as "damaged". It does not
-# satisfy Gatekeeper: downloaded copies still need "Open Anyway" on first launch.
 echo "Ad-hoc signing..."
 codesign --force --sign - "$APP_BUNDLE"
 codesign --verify --strict "$APP_BUNDLE"

@@ -1,0 +1,33 @@
+name: Release
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build nanodi
+        run: |
+          swift --version
+          ./scripts/build-app.sh
+
+      - name: Confirm that nanodi starts
+        run: |
+          .build/nanodi.app/Contents/MacOS/nanodi &
+          sleep 10
+          kill $!
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' scripts/build-app.sh)"
+          zip=".build/nanodi-$version.zip"
+          gh release create "v$version" "$zip" --draft --target "$GITHUB_SHA" \
+            --title "nanodi $version" \
+            --notes "Install steps are in the [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY#installing). SHA-256: \`$(shasum -a 256 "$zip" | cut -d ' ' -f 1)\`"

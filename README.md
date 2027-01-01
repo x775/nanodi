@@ -5,8 +5,7 @@
 <h1 align="center">nanodi</h1>
 
 <p align="center">
-  nanodi plays Digitally Imported's channels from the macOS menu bar and optionally scrobbles to Last.fm.<br>
-  Stays out of the way and uses minimal resources and battery. Simple, as it should be.
+  nanodi plays Digitally Imported's channels from the macOS menu bar and optionally scrobbles to Last.fm. Stays out of the way and uses minimal resources and battery. Simple, as it should be.
 </p>
 
 <p align="center">
