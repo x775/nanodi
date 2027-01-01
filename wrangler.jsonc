@@ -1,0 +1,6 @@
+{
+  "name": "nanodi",
+  "compatibility_date": "2027-01-01",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "nanodi.app", "custom_domain": true }]
+}
