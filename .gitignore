@@ -68,3 +68,6 @@ fastlane/test_output
 
 # Python bytecode cache
 __pycache__/
+
+# Wrangler cache
+.wrangler/
