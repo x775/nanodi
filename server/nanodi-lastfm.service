@@ -1,0 +1,16 @@
+[Unit]
+Description=nanodi Last.fm service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/nanodi-lastfm/lastfm.py
+EnvironmentFile=/etc/nanodi-lastfm.env
+DynamicUser=yes
+Restart=on-failure
+# A flood can't take more than this from the VPS; past it, requests are refused.
+MemoryMax=100M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
